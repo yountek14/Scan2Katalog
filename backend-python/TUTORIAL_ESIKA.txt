@@ -1,0 +1,109 @@
+=================================================================
+  TUTORIAL: Como usar el cliente API de Esika (Scan2Katalog)
+=================================================================
+
+Este documento explica como preparar el sitio de Esika para que
+el script esika_client.py pueda automatizar la carga de pedidos.
+
+
+1. METODO AUTOMATICO (RECOMENDADO)
+-----------------------------------------------------------------
+
+Usa Playwright para abrir el navegador, loguearse y extraer cookies solo:
+
+  python esika_login.py
+
+Te pedira:
+  - Codigo de consultora
+  - Contrasena (no se muestra mientras escribis)
+
+Esto actualiza esika_config.json automaticamente.
+Requiere: pip install playwright && python -m playwright install chromium
+
+
+2. METODO MANUAL (SIN PLAYWRIGHT)
+-----------------------------------------------------------------
+
+Cada vez que quieras usar el automatizador, necesitas cookies de
+sesion FRESCAS. Esto toma menos de 1 minuto.
+
+Paso 1: Abri tu navegador y anda a https://www.somosbelcorp.com
+Paso 2: Inicia sesion con tu codigo de consultora y contrasena
+Paso 3: Anda a la pagina de Pedido (la de siempre)
+Paso 4: Apreta F12 para abrir las herramientas de desarrollador
+Paso 5: Anda a la pestana "Application" (si no la ves, click en >>)
+Paso 6: En la barra izquierda, expandi "Cookies"
+Paso 7: Clickea en "https://www.somosbelcorp.com"
+Paso 8: Te aparece una tabla. Busca estas 3 filas y copia el VALOR:
+
+   +----------------------+----------------------------------+
+   | Name                  | Value (copiar esto)              |
+   +----------------------+----------------------------------+
+   | .ASPXAUTH             | C6CEBE75E1533E16...              |
+   | loginWithUrltoken     | eyJ0eXAiOiJKV1Qi...              |
+   | ASP.NET_SessionId     | rbotyw0lk1dps...                 |
+   +----------------------+----------------------------------+
+
+Paso 9: Abri el archivo esika_config.json y pega esos 3 valores
+         en los campos correspondientes.
+
+IMPORTANTE: No cierres sesion en el navegador mientras usas el
+            script. Si las cookies expiran, repeti los pasos 4-9.
+
+
+3. COMO USAR EL SCRIPT
+-----------------------------------------------------------------
+
+Una vez configurado esika_config.json con cookies frescas:
+
+  python esika_client.py 00368 01533 10422
+
+Esto agrega al carrito los productos con codigos 00368, 01533 y
+10422 en el portal de Esika.
+
+Si ejecutas sin argumentos, te pide los codigos por consola:
+
+  python esika_client.py
+  Codigos a agregar (separados por espacio): 00368 01533
+
+
+4. QUE PASA SI...
+-----------------------------------------------------------------
+
+...el producto no existe?
+  El script muestra: "[ERROR] Codigo 'XXXXX' no encontrado en el catalogo."
+
+...el producto esta sin stock?
+  El script muestra: "[ERROR] 'Nombre Producto' (CUV XXXXX) SIN STOCK."
+
+...las cookies expiraron?
+  El script muestra: "ERROR: Sesion expirada. Las cookies ya no son validas."
+  Solucion: ejecuta python esika_login.py para renovarlas.
+
+...es la primera vez despues de mucho tiempo?
+  El campo "campania_id" en esika_config.json puede necesitar
+  actualizarse. Generalmente es 202610 o 202612 (campaña actual).
+  Si falla, busca en la URL del portal algo como "Campania=202610".
+
+
+5. NOTAS IMPORTANTES
+-----------------------------------------------------------------
+
+- NO compartas tus cookies con nadie. Son equivalentes a tu sesion.
+- El script solo AGREGA al carrito. No envia el pedido final.
+- Los productos se agregan al carrito "Para mi" (sin cliente asignado).
+  Despues en el portal podes asignarlos a clientas arrastrando.
+- El portal tiene limite de monto y creditos. Si te pasas, falla.
+
+
+6. SOLUCION DE PROBLEMAS
+-----------------------------------------------------------------
+
+Problema: "Sesion expirada" aunque recien copiaste las cookies.
+  Solucion: Algunos navegadores regeneran cookies. Asegurate de
+  copiarlas JUSTO antes de ejecutar el script, con la pagina de
+  Pedido abierta.
+
+Problema: El script agrega productos pero no los ves en el portal.
+  Solucion: Refresca la pagina (F5). El carrito se actualiza solo
+  al recargar o al buscar un nuevo producto.

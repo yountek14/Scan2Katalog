@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-esika: #7D4DBE;
+  --color-esika-light: #f0ecf5;
+  --color-esika-dark: #5a2d8a;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f0ecf5;
+  margin: 0;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
